@@ -58,7 +58,7 @@ return {
             lua = { 'stylua' },
             go = { 'goimports', 'gofmt' },
             rust = { 'rustfmt', lsp_format = 'fallback' },
-            python = { 'ruff' },
+            python = { 'ruff_format' },
             javascript = { 'biome', 'prettierd', stop_after_first = true },
             typescript = { 'biome', 'prettierd', stop_after_first = true },
             typescriptreact = { 'prettierd', 'biome', stop_after_first = true },

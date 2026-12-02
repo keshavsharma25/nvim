@@ -28,7 +28,6 @@ return {
                 'asm_lsp',
                 'lua_ls',
                 'ruff',
-                'pyright',
                 'biome',
                 'ts_ls',
                 'jsonls',
@@ -135,34 +134,13 @@ return {
                 single_file_support = true,
             })
 
-            -- Add pyright-specific config for uv .venv detection
-            vim.lsp.config('pyright', {
-                before_init = function(params, config)
-                    -- Dynamically find .venv upward from workspace root
-                    local venv_path = vim.fs.find({ '.venv' }, {
-                        upward = true,
-                        path = params.root_dir,
-                        type = 'directory',
-                    })[1]
-                    if venv_path then
-                        config.settings.python.pythonPath = venv_path
-                            .. '/bin/python'
-                    end
-                end,
-                settings = {
-                    python = {
-                        analysis = {
-                            autoImportCompletions = true,
-                            diagnosticMode = 'workspace',
-                        },
-                    },
-                },
-            })
-
             vim.lsp.config('ruff', {
-                settings = {
-                    args = { '--fix' },
+                init_options = {
+                    settings = { showSyntaxErrors = false }, -- Let ty report syntax errors
                 },
+                on_init = function(client)
+                    client.server_capabilities.hoverProvider = false -- Let ty handle hover
+                end,
             })
 
             vim.lsp.config('taplo', {
@@ -210,23 +188,10 @@ return {
             })
 
             vim.lsp.enable(servers)
+            vim.lsp.enable('ty') -- Use the host's uv-installed ty
             vim.lsp.enable('taplo')
             vim.lsp.enable('clangd')
             vim.lsp.enable('ocamllsp')
-
-            local function setup_python(client)
-                -- Configure Python specific settings
-                if client.name == 'pyright' then
-                    -- Configure pyright specific settings
-                    -- Let ruff handle formatting
-                    client.server_capabilities.documentFormattingProvider =
-                        false
-                end
-                if client.name == 'ruff' then
-                    -- Configure Ruff specific settings
-                    client.server_capabilities.hoverProvider = false -- Let pyright handle hover
-                end
-            end
 
             -- Check if the formatter is Biome or Prettier
             local function get_formatter(bufnr)
@@ -285,28 +250,6 @@ return {
                     end
 
                     lsp_keymaps.lsp(args)
-
-                    -- Python (pyright, ruff) on LspAttach config
-                    if cl.name == 'pyright' or cl.name == 'ruff' then
-                        setup_python(cl)
-
-                        -- Setup Python specific autocommands
-                        if cl.name == 'ruff' then
-                            vim.api.nvim_create_autocmd('BufWritePre', {
-                                group = lsp_group,
-                                buffer = args.buf,
-                                callback = function()
-                                    -- Format on save using the LSP
-                                    vim.lsp.buf.format({
-                                        filter = function(client)
-                                            return client.name == 'ruff'
-                                        end,
-                                        bufnr = args.buf,
-                                    })
-                                end,
-                            })
-                        end
-                    end
 
                     if cl.name == 'ts_ls' or cl.name == 'biome' then
                         setup_ts(cl, args.buf)
