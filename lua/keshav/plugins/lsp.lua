@@ -25,7 +25,6 @@ return {
                 vim.api.nvim_create_augroup('LspConfig', { clear = true })
 
             local servers = {
-                'asm_lsp',
                 'lua_ls',
                 'ruff',
                 'biome',
@@ -191,6 +190,7 @@ return {
             vim.lsp.enable('ty') -- Use the host's uv-installed ty
             vim.lsp.enable('taplo')
             vim.lsp.enable('clangd')
+            vim.lsp.enable('asm_lsp')
             vim.lsp.enable('ocamllsp')
 
             -- Check if the formatter is Biome or Prettier
