@@ -12,6 +12,7 @@ return {
                 },
             },
             'williamboman/mason.nvim',
+            'WhoIsSethDaniel/mason-tool-installer.nvim',
             'williamboman/mason-lspconfig.nvim',
             'j-hui/fidget.nvim',
             'stevearc/conform.nvim',
@@ -39,6 +40,7 @@ return {
 
             local fmters = {
                 'asmfmt',
+                'shfmt',
                 'prettierd',
                 'stylua',
                 'goimports',
@@ -46,7 +48,8 @@ return {
                 'delve',
             }
 
-            require('mason').setup({
+            require('mason').setup()
+            require('mason-tool-installer').setup({
                 ensure_installed = fmters,
             })
 

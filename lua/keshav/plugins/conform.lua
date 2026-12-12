@@ -54,6 +54,9 @@ return {
         end,
         formatters_by_ft = {
             asm = { 'asmfmt' },
+            sh = { 'shfmt' },
+            bash = { 'shfmt' },
+            zsh = { 'shfmt' },
             c = { 'clang_format' },
             lua = { 'stylua' },
             go = { 'goimports', 'gofmt' },
